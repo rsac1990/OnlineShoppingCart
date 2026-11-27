@@ -16,6 +16,17 @@ using OnlineShopping.Domain.Catalog.Interfaces;
 
 var builder = WebApplication.CreateBuilder(args);
 
+//-------------------------------authorization-------------------------------
+builder.Services.AddAuthentication()
+    .AddJwtBearer(options =>
+    {
+        options.Authority = "https://localhost:5001";//identity server
+        options.TokenValidationParameters.ValidateAudience = false;//Audience validation is disabled here because access to the api is modeled with ApiScopes only
+    });
+
+builder.Services.AddAuthorization();
+//------------------------------------------------------------------------
+//-------------------------------versioning-------------------------------
 builder.Services.AddApiVersioning(options =>
 {
     options.DefaultApiVersion = new ApiVersion(1, 0);
@@ -29,7 +40,7 @@ builder.Services.AddApiVersioning(options =>
     options.GroupNameFormat = "'v'VVV"; // Formats groups as 'v1', 'v2', etc., for OpenAPI/Swagger
     options.SubstituteApiVersionInUrl = true;
 });
-
+//--------------------------------------------------------------
 
 builder.Services.AddControllers();
 // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
