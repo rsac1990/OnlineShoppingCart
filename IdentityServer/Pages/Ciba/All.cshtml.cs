@@ -18,8 +18,8 @@ public class AllModel : PageModel
         _backchannelAuthenticationInteraction = backchannelAuthenticationInteractionService;
     }
 
-    public async Task OnGetAsync(CancellationToken ct)
+    public async Task OnGetAsync()
     {
-        Logins = await _backchannelAuthenticationInteraction.GetPendingLoginRequestsForCurrentUserAsync(ct);
+        Logins = await _backchannelAuthenticationInteraction.GetPendingLoginRequestsForCurrentUserAsync();
     }
 }

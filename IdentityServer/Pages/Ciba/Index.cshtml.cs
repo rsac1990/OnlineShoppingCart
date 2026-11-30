@@ -21,9 +21,9 @@ public class IndexModel : PageModel
         _logger = logger;
     }
 
-    public async Task<IActionResult> OnGetAsync(string id, CancellationToken ct)
+    public async Task<IActionResult> OnGetAsync(string id)
     {
-        var result = await _backchannelAuthenticationInteraction.GetLoginRequestByInternalIdAsync(id, ct);
+        var result = await _backchannelAuthenticationInteraction.GetLoginRequestByInternalIdAsync(id);
         if (result == null)
         {
             _logger.InvalidBackchannelLoginId(id);

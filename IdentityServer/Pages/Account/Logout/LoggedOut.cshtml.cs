@@ -17,10 +17,10 @@ public class LoggedOut : PageModel
         _interactionService = interactionService;
     }
 
-    public async Task OnGetAsync(string? logoutId, CancellationToken ct)
+    public async Task OnGetAsync(string? logoutId)
     {
         // get context information (client name, post logout redirect URI and iframe for federated signout)
-        var logout = await _interactionService.GetLogoutContextAsync(logoutId, ct);
+        var logout = await _interactionService.GetLogoutContextAsync(logoutId);
 
         View = new LoggedOutViewModel
         {

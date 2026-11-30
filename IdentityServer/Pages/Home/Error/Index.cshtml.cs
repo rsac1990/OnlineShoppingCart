@@ -19,10 +19,10 @@ public class Index : PageModel
         _environment = environment;
     }
 
-    public async Task OnGetAsync(string? errorId, CancellationToken ct)
+    public async Task OnGetAsync(string? errorId)
     {
         // retrieve error details from identityserver
-        var message = await _interaction.GetErrorContextAsync(errorId, ct);
+        var message = await _interaction.GetErrorContextAsync(errorId);
         if (message != null)
         {
             View.Error = message;
