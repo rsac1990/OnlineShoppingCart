@@ -2,6 +2,8 @@ using Asp.Versioning;
 using Asp.Versioning.ApiExplorer;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
+using Microsoft.OpenApi.Models;
 using Mongo2Go;
 using OnlineShopping.Api;
 using OnlineShopping.Api.Interfaces;
@@ -16,6 +18,20 @@ using OnlineShopping.Domain.Catalog.Interfaces;
 
 var builder = WebApplication.CreateBuilder(args);
 
+//-------------------------------authorization-------------------------------
+builder.Services.AddAuthentication("Bearer")
+    .AddJwtBearer("Bearer", options =>
+    {
+        options.Authority = "https://localhost:5001"; // URL where your Duende Identity Server is running
+        options.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidateAudience = false // Or match your API resource name if configured
+        };
+    });
+
+builder.Services.AddAuthorization();
+//------------------------------------------------------------------------
+//-------------------------------versioning-------------------------------
 builder.Services.AddApiVersioning(options =>
 {
     options.DefaultApiVersion = new ApiVersion(1, 0);
@@ -29,12 +45,56 @@ builder.Services.AddApiVersioning(options =>
     options.GroupNameFormat = "'v'VVV"; // Formats groups as 'v1', 'v2', etc., for OpenAPI/Swagger
     options.SubstituteApiVersionInUrl = true;
 });
-
+//--------------------------------------------------------------
 
 builder.Services.AddControllers();
 // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
 builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();
+
+//-------------------------------swagger to use authentication-------------------------------
+builder.Services.AddSwaggerGen(options =>
+{
+    options.AddSecurityDefinition("oauth2", new OpenApiSecurityScheme
+    {
+        Type =SecuritySchemeType.OAuth2,
+        Flows = new OpenApiOAuthFlows
+        {
+            AuthorizationCode = new OpenApiOAuthFlow
+            {
+                AuthorizationUrl = new Uri("https://localhost:5001/connect/authorize"),
+                TokenUrl = new Uri("https://localhost:5001/connect/token"),
+                Scopes = new Dictionary<string, string>
+                {
+                    { "openid", "OpenID" },
+                    { "profile", "Profile" },
+                   // { "roles", "Roles" },
+                    { "read", "Read Access" },
+                    { "create", "Create Access" },
+                    { "update", "Update Access" },
+                    { "delete", "Delete Access" },
+                    { "offline_access", "offline access" },
+                }
+            }
+        }
+    });
+
+    options.AddSecurityRequirement(new OpenApiSecurityRequirement
+    {
+        {
+            new OpenApiSecurityScheme
+            {
+                Reference = new OpenApiReference
+                {
+                    Type = ReferenceType.SecurityScheme,
+                    Id = "oauth2"
+                }
+            },
+            new[] { "catalog_api", "cart_api" }
+        }
+    });
+});
+//----------------------------------------------------------------------------------------------------------------------------
+
 builder.Services.ConfigureOptions<ConfigureSwaggerOptions>();
 
 // Create and open a persistent SQLite in-memory connection
@@ -87,6 +147,9 @@ if (app.Environment.IsDevelopment())
     app.UseSwagger();
     app.UseSwaggerUI(options =>
     {
+        options.OAuthClientId("swagger_ui");
+        options.OAuthUsePkce(); // Enable PKCE for security
+
         // Obtener el proveedor de descripciones de versión creado por el ApiExplorer
         var provider = app.Services.GetRequiredService<IApiVersionDescriptionProvider>();
 
@@ -103,6 +166,7 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();

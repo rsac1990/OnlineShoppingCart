@@ -75,7 +75,7 @@ public class CartServiceTests
 
         await _dbContext.Carts.InsertOneAsync(cart);
 
-        var cartDb = await _cartService.GetAsync(_testCartId);
+        var cartDb = await _cartService.GetByIdAsync(_testCartId);
 
         var cartDbItems= cartDb.Items.ToList();
         cartDbItems[0].Name.Should().Be("Test Product");
