@@ -71,7 +71,8 @@ builder.Services.AddSwaggerGen(options =>
                     { "read", "Read Access" },
                     { "create", "Create Access" },
                     { "update", "Update Access" },
-                    { "delete", "Delete Access" }
+                    { "delete", "Delete Access" },
+                    { "offline_access", "offline access" },
                 }
             }
         }

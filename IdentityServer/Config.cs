@@ -1,6 +1,5 @@
 namespace IdentityServer;
 
-using Duende.IdentityModel;
 using Duende.IdentityServer;
 using Duende.IdentityServer.Models;
 
@@ -54,18 +53,24 @@ public static class Config
                     // (Make sure this matches your API project's URL and Swagger's built-in redirect path!)
                     RedirectUris = { "http://localhost:5011/swagger/oauth2-redirect.html" },// where to redirect to after login
                     PostLogoutRedirectUris = { "http://localhost:5011/swagger/index.html" },// where to redirect to after logout
-
+                     AllowOfflineAccess = true,
                     // What scopes (APIs and identity info) this client is allowed to request
                     AllowedScopes =
                     {
                         IdentityServerConstants.StandardScopes.OpenId,
-                        IdentityServerConstants.StandardScopes.Profile,
+                        IdentityServerConstants.StandardScopes.Profile,                        
                        // "roles",
                         "read",
                         "create",
                         "update",
                         "delete"     // Your cart API scope
-                    }
+                    },
+
+                    // 2. Set how long refresh tokens can live (e.g., 30 days)
+                    RefreshTokenUsage = TokenUsage.ReUse,
+                    RefreshTokenExpiration = TokenExpiration.Absolute,
+                    AbsoluteRefreshTokenLifetime = 2592000, // 30 days in seconds
+                    AccessTokenLifetime = 900
                 },
                  new Client
                 {
