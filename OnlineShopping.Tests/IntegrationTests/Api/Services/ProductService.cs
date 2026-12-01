@@ -27,7 +27,7 @@ public class ProductServiceTests
         _context.Database.EnsureCreated();
 
         _productRepository = new ProductRepository(_context);
-        _service = new ProductService(_productRepository);
+        _service = new ProductService(_productRepository, _context);
 
         SeedCategories();
     }
