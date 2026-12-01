@@ -67,7 +67,7 @@ builder.Services.AddSwaggerGen(options =>
                 {
                     { "openid", "OpenID" },
                     { "profile", "Profile" },
-                    { "roles", "Roles" },
+                   // { "roles", "Roles" },
                     { "read", "Read Access" },
                     { "create", "Create Access" },
                     { "update", "Update Access" },

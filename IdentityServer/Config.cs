@@ -11,7 +11,7 @@ public static class Config
         {
             new IdentityResources.OpenId(),
             new IdentityResources.Profile(),
-            new IdentityResource("roles", "User roles", new[] { JwtClaimTypes.Role })
+            //new IdentityResource("roles", "User roles", new[] { JwtClaimTypes.Role })
         };
 
     public static IEnumerable<ApiScope> ApiScopes =>
@@ -60,7 +60,7 @@ public static class Config
                     {
                         IdentityServerConstants.StandardScopes.OpenId,
                         IdentityServerConstants.StandardScopes.Profile,
-                        "roles",
+                       // "roles",
                         "read",
                         "create",
                         "update",
