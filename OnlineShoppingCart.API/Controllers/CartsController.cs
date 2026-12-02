@@ -3,6 +3,7 @@ namespace OnlineShopping.Api.Controllers;
 using Asp.Versioning;
 using Domain.Cart.Business.Entities;
 using Interfaces;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 /// <summary>
@@ -12,6 +13,7 @@ using Microsoft.AspNetCore.Mvc;
 [ApiVersion("1.0")]
 [ApiVersion("2.0")]
 [Route("v{version:apiVersion}/Carts")]
+[Authorize]
 public class CartsController : ControllerBase
 {
     private readonly ICartService _cartService;
