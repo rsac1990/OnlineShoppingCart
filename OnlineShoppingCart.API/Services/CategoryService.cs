@@ -3,9 +3,9 @@
 using Domain.Catalog;
 using Domain.Catalog.Entities;
 using Domain.Catalog.Interfaces;
-using Interfaces;
 using Dtos;
 using Extensions;
+using Interfaces;
 
 public class CategoryService : ICategoryService
 {
@@ -69,7 +69,7 @@ public class CategoryService : ICategoryService
     public async Task<OperationResult> DeleteAsync(int id)
     {
         var existingCategory = await _categoryRepository.GetAsync(id);
-        
+
         if (existingCategory is null)
         {
             return OperationResult.NotFound($"Categoría con ID {id} no encontrada.");

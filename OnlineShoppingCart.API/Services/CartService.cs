@@ -1,6 +1,5 @@
 ﻿namespace OnlineShopping.Api.Services;
 
-using System.Drawing;
 using Domain.Cart;
 using Domain.Cart.Business.Entities;
 using Domain.Cart.Business.Interfaces;

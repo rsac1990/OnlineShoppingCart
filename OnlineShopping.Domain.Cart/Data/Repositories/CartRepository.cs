@@ -1,8 +1,8 @@
 ﻿namespace OnlineShopping.Domain.Cart.Data.Repositories;
 
-using MongoDB.Driver;
 using Business.Entities;
 using Business.Interfaces;
+using MongoDB.Driver;
 using MongoDB.Driver.Linq;
 
 public class CartRepository : ICartRepository
@@ -31,7 +31,7 @@ public class CartRepository : ICartRepository
     public async Task UpdateAsync(Cart cart)
     {
         var filter = Builders<Cart>.Filter.Eq(c => c.Id, cart.Id);
-        var options = new ReplaceOptions { IsUpsert = true }; 
+        var options = new ReplaceOptions { IsUpsert = true };
 
         await _context.Carts.ReplaceOneAsync(filter, cart, options);
     }
