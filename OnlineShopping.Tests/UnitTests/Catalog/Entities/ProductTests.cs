@@ -14,7 +14,7 @@ public class ProductTests
     [SetUp]
     public void SetUp()
     {
-       _categoryId = 1; // Assign an ID for testing purposes
+        _categoryId = 1; // Assign an ID for testing purposes
         _product = new Product("Laptop", _categoryId, 1500, 10);
     }
 

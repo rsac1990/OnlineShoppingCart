@@ -39,7 +39,7 @@ public class ProductServiceTests
 
         var category2 = new Category("Clothing");
         category2.Id = 2; // Manually set ID for testing purposes
-        
+
         var categories = new List<Category>
         {
             category1,

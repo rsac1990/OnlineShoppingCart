@@ -12,7 +12,7 @@ public class Cart
     public Cart(string id)
     {
         if (string.IsNullOrEmpty(id))
-             throw new DomainException("El id del carrito es obligatorio");
+            throw new DomainException("El id del carrito es obligatorio");
 
         Id = id;
     }
