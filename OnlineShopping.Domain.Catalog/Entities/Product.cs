@@ -15,7 +15,7 @@ public class Product : Entity
 
     public Product()
     {
-        
+
     }
 
     public Product(string name, int categoryId, decimal price, int amount)
@@ -30,7 +30,7 @@ public class Product : Entity
 
     public void SetDescription(string? description)
     {
-        if (string.IsNullOrEmpty( description))
+        if (string.IsNullOrEmpty(description))
         {
             return;
         }

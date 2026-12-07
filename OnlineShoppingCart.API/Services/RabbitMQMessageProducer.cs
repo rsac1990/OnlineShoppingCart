@@ -20,7 +20,7 @@ public class RabbitMQMessageProducer : IMessageProducer, IAsyncDisposable
             .Uri(new Uri(brokerUri))
             .ContainerId("catalog-api-producer")
             .Build();
-     
+
         _environment = AmqpEnvironment.Create(settings);
     }
 

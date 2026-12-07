@@ -50,7 +50,7 @@ public class Category : Entity
     }
 
     public void Update(string name)
-    {       
+    {
         Name = name;
     }
 }

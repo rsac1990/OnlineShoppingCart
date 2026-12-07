@@ -8,8 +8,8 @@ public class ProductRepository : Repository<Product>, IProductRepository
 {
     public ProductRepository(AppDbContext context) : base(context) { }
 
-    public async Task<(IEnumerable<Product> Items, int TotalCount)> GetPagedListAsync(int pageNumber, 
-                                                                                      int pageSize, 
+    public async Task<(IEnumerable<Product> Items, int TotalCount)> GetPagedListAsync(int pageNumber,
+                                                                                      int pageSize,
                                                                                       int? categoryId)
     {
         var query = _dbSet.AsQueryable();
