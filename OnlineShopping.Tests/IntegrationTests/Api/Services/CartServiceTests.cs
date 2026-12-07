@@ -77,7 +77,7 @@ public class CartServiceTests
 
         var cartDb = await _cartService.GetByIdAsync(_testCartId);
 
-        var cartDbItems= cartDb.Items.ToList();
+        var cartDbItems = cartDb.Items.ToList();
         cartDbItems[0].Name.Should().Be("Test Product");
         cartDbItems[0].Quantity.Should().Be(2);
         cartDbItems[0].Price.Should().Be(19);
