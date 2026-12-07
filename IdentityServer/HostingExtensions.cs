@@ -1,9 +1,9 @@
 namespace IdentityServer;
 
+using System.Globalization;
 using Microsoft.AspNetCore.DataProtection;
 using Serilog;
 using Serilog.Filters;
-using System.Globalization;
 
 internal static class HostingExtensions
 {
