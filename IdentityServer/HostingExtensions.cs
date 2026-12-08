@@ -70,8 +70,12 @@ internal static class HostingExtensions
             _ = app.UseDeveloperExceptionPage();
         }
 
+        var allowedOrigins = app.Configuration
+               .GetSection("Cors:AllowedOrigins")
+               .Get<string[]>() ?? [];
+
         app.UseCors(policy =>
-            policy.AllowAnyOrigin()
+            policy.WithOrigins(allowedOrigins)
                   .AllowAnyHeader()
                   .AllowAnyMethod());
 
