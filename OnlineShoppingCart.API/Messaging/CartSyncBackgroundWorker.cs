@@ -67,7 +67,7 @@ public class CartSyncBackgroundWorker : BackgroundService
                     context.Requeue();
                 }
             })
-            .BuildAndStartAsync();
+            .BuildAndStartAsync(stoppingToken);
 
         _logger.LogInformation("CartSyncBackgroundWorker is now listening for messages...");
 
