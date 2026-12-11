@@ -1,2 +1,3 @@
 include:
    - path: ./Infrastructure/mongo.yml
+   - path: ./Infrastructure/sqlserver.yml

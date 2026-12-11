@@ -1,10 +1,8 @@
 using Asp.Versioning;
 using Asp.Versioning.ApiExplorer;
-using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
-using Mongo2Go;
 using OnlineShopping.Api;
 using OnlineShopping.Api.Interfaces;
 using OnlineShopping.Api.Messaging;
@@ -94,15 +92,13 @@ builder.Services.AddSwaggerGen(options =>
     });
 });
 //----------------------------------------------------------------------------------------------------------------------------
-
-builder.Services.ConfigureOptions<ConfigureSwaggerOptions>();
-
-// Create and open a persistent SQLite in-memory connection
-var sqliteConnection = new SqliteConnection("DataSource=:memory:");
-sqliteConnection.Open();
+//---------------------------------------Sql server db connection ----------------------------------------------------
+var connectionString = builder.Configuration.GetConnectionString("SqlServer")
+                       ?? throw new InvalidOperationException("Connection string 'SqlServer' not found.");
 
 builder.Services.AddDbContext<AppDbContext>(options =>
-    options.UseSqlite(sqliteConnection));
+    options.UseSqlServer(connectionString));
+//---------------------------------------------------------------------------------------------------------------
 //---------------------------------------MONGO db connection ----------------------------------------------------
 
 var mongoConnectionString = builder.Configuration.GetConnectionString("MongoDB")
@@ -113,6 +109,8 @@ builder.Services.AddSingleton<DBContext>(sp =>
     new DBContext(mongoConnectionString, databaseName));
 
 //---------------------------------------------------------------------------------------------------------------
+
+builder.Services.ConfigureOptions<ConfigureSwaggerOptions>();
 
 // 1. Register your generic repository (Scoped lifetime is standard for EF Core / repositories)
 builder.Services.AddScoped(typeof(IRepository<>), typeof(Repository<>));
