@@ -103,19 +103,16 @@ sqliteConnection.Open();
 
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseSqlite(sqliteConnection));
+//---------------------------------------MONGO db connection ----------------------------------------------------
 
-// 1. Start the ephemeral MongoDB runner for your practice app
-// 1. Start the ephemeral MongoDB runner
-var runner = MongoDbRunner.Start();
-
-// 2. Get the singular connection string property
-var mongoConnectionString = runner.ConnectionString;
+var mongoConnectionString = builder.Configuration.GetConnectionString("MongoDB")
+                            ?? throw new InvalidOperationException("MongoDB connection string not found.");
 var databaseName = "OnlineShoppingCarts";
 
-// 3. Register your MongoDB DBContext as a Singleton
 builder.Services.AddSingleton<DBContext>(sp =>
     new DBContext(mongoConnectionString, databaseName));
 
+//---------------------------------------------------------------------------------------------------------------
 
 // 1. Register your generic repository (Scoped lifetime is standard for EF Core / repositories)
 builder.Services.AddScoped(typeof(IRepository<>), typeof(Repository<>));
