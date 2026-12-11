@@ -1,0 +1,19 @@
+services:
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: my-rabbitmq
+    restart: always
+    ports:
+      - "5672:5672"   # AMQP protocol port (used by your .NET microservices to send/receive messages)
+      - "15672:15672"  # Management UI web dashboard port (so you can view queues, exchanges, etc.)
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD}
+    command: >
+      sh -c "rabbitmq-plugins enable --offline rabbitmq_amqp1_0 && 
+             exec rabbitmq-server"
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+
+volumes:
+  rabbitmq_data:

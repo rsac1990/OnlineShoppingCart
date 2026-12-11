@@ -112,11 +112,9 @@ builder.Services.AddSingleton<DBContext>(sp =>
 
 builder.Services.ConfigureOptions<ConfigureSwaggerOptions>();
 
-// 1. Register your generic repository (Scoped lifetime is standard for EF Core / repositories)
 builder.Services.AddScoped(typeof(IRepository<>), typeof(Repository<>));
 builder.Services.AddScoped<IProductRepository, ProductRepository>();
 
-// 2. Register your specific repositories (if you have custom ones like ICartRepository)
 builder.Services.AddScoped<ICartRepository, CartRepository>();
 
 builder.Services.AddScoped<ICategoryService, CategoryService>();

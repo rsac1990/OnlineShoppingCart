@@ -10,6 +10,7 @@ using RabbitMQ.AMQP.Client.Impl;
 public class CartSyncBackgroundWorker : BackgroundService
 {
     private readonly IServiceProvider _serviceProvider;
+    private readonly IConfiguration _configuration;
     private readonly ILogger<CartSyncBackgroundWorker> _logger;
     private IEnvironment? _environment;
     private IConnection? _connection;
@@ -17,9 +18,12 @@ public class CartSyncBackgroundWorker : BackgroundService
 
     private const string queueName = "product-updates-queue";
 
-    public CartSyncBackgroundWorker(IServiceProvider serviceProvider, ILogger<CartSyncBackgroundWorker> logger)
+    public CartSyncBackgroundWorker(IServiceProvider serviceProvider,
+                                    IConfiguration configuration,
+                                    ILogger<CartSyncBackgroundWorker> logger)
     {
         _serviceProvider = serviceProvider;
+        _configuration = configuration;
         _logger = logger;
     }
 
@@ -86,7 +90,7 @@ public class CartSyncBackgroundWorker : BackgroundService
 
     private async Task ConnectToMessageBroker()
     {
-        const string brokerUri = "amqp://guest:guest@localhost:5672/%2f";
+        var brokerUri = _configuration.GetConnectionString("RabbitMQ");
         var settings = ConnectionSettingsBuilder.Create()
             .Uri(new Uri(brokerUri))
             .ContainerId("cart-api-consumer")

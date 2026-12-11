@@ -1,3 +1,4 @@
 include:
    - path: ./Infrastructure/mongo.yml
    - path: ./Infrastructure/sqlserver.yml
+   - path: ./Infrastructure/rabbitmq.yml
