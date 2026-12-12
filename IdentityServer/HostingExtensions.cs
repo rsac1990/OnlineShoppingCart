@@ -47,18 +47,20 @@ internal static class HostingExtensions
         // uncomment if you want to add a UI
         builder.Services.AddRazorPages();
 
-        _ = builder.Services.AddIdentityServer()
+        _ = builder.Services.AddIdentityServer(options => options.KeyManagement.KeyPath = "/tmp/keys")
             .AddInMemoryIdentityResources(Config.IdentityResources)
             .AddInMemoryApiScopes(Config.ApiScopes)
             .AddInMemoryClients(Config.Clients)
             .AddTestUsers(TestUsers.Users)
-            .AddLicenseSummary()
-             .AddDeveloperSigningCredential();
+            .AddLicenseSummary();
+            //.AddDeveloperSigningCredential();
 
         // add `.PersistKeysTo…()` and `.ProtectKeysWith…()` calls
         // see more at https://docs.duendesoftware.com/general/data-protection
         _ = builder.Services.AddDataProtection()
-                   .SetApplicationName("IdentityServer");
+                   .SetApplicationName("IdentityServer")
+                   .UseEphemeralDataProtectionProvider();
+        //.PersistKeysToFileSystem(new DirectoryInfo(@"/tmp/keys"));
 
         return builder.Build();
     }
