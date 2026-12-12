@@ -2,6 +2,7 @@ namespace IdentityServer;
 
 using System.Globalization;
 using Microsoft.AspNetCore.DataProtection;
+using Microsoft.Extensions.DependencyInjection;
 using Serilog;
 using Serilog.Filters;
 
@@ -51,7 +52,8 @@ internal static class HostingExtensions
             .AddInMemoryApiScopes(Config.ApiScopes)
             .AddInMemoryClients(Config.Clients)
             .AddTestUsers(TestUsers.Users)
-            .AddLicenseSummary();
+            .AddLicenseSummary()
+             .AddDeveloperSigningCredential();
 
         // add `.PersistKeysTo…()` and `.ProtectKeysWith…()` calls
         // see more at https://docs.duendesoftware.com/general/data-protection
