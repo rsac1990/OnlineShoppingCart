@@ -3,3 +3,4 @@ include:
    - path: ./Infrastructure/sqlserver.yml
    - path: ./Infrastructure/rabbitmq.yml
    - path: ./Infrastructure/IdentityServer.yml
+   - path: ./Infrastructure/API.yml

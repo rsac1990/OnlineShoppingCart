@@ -21,9 +21,22 @@ builder.Services.AddAuthentication("Bearer")
     .AddJwtBearer("Bearer", options =>
     {
         options.Authority = "https://localhost:5001"; // URL where your Duende Identity Server is running
+       if(Environment.GetEnvironmentVariable("DOTNET_RUNNING_IN_CONTAINER") == "true")
+        {
+            options.MetadataAddress = "http://identityserver:8080/.well-known/openid-configuration";
+            options.RequireHttpsMetadata = false;
+        }
+        else
+        {
+            options.MetadataAddress = "https://localhost:5001/.well-known/openid-configuration";
+            options.RequireHttpsMetadata = false; // or true if trusting local dev certs
+        }
+
         options.TokenValidationParameters = new TokenValidationParameters
         {
-            ValidateAudience = false // Or match your API resource name if configured
+            ValidateIssuer = true,
+            ValidIssuer = "https://localhost:5001", 
+            ValidateAudience = false
         };
     });
 

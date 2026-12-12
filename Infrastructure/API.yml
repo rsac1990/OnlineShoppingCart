@@ -1,0 +1,20 @@
+services:
+  api:
+    build:
+      context: ..             
+      dockerfile: OnlineShoppingCart.API/Dockerfile 
+    container_name: shopping-api
+    restart: always
+    ports:
+      - "5011:8080"   # Maps host port 5011 to container's HTTP port 8080
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ASPNETCORE_URLS=http://+:8080
+      - ConnectionStrings__MongoDB=${CONN_MONGO}      
+      - ConnectionStrings__RabbitMQ=${CONN_RABBIT}
+      - ConnectionStrings__SqlServer=Server=${CONN_SQL}
+    depends_on:
+      - identityserver
+      - mongodb
+      - sqlserver
+      - rabbitmq
