@@ -47,7 +47,7 @@ internal static class HostingExtensions
         // uncomment if you want to add a UI
         builder.Services.AddRazorPages();
 
-        _ = builder.Services.AddIdentityServer(options => options.KeyManagement.KeyPath = "/tmp/keys")
+        _ = builder.Services.AddIdentityServer(options => options.KeyManagement.KeyPath = "/tmp/keys")//due to permissions inside the container I set a path where the non root user can write
             .AddInMemoryIdentityResources(Config.IdentityResources)
             .AddInMemoryApiScopes(Config.ApiScopes)
             .AddInMemoryClients(Config.Clients)
@@ -60,7 +60,6 @@ internal static class HostingExtensions
         _ = builder.Services.AddDataProtection()
                    .SetApplicationName("IdentityServer")
                    .UseEphemeralDataProtectionProvider();
-        //.PersistKeysToFileSystem(new DirectoryInfo(@"/tmp/keys"));
 
         return builder.Build();
     }

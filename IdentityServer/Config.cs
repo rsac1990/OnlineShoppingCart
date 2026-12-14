@@ -63,7 +63,7 @@ public static class Config
                         "read",
                         "create",
                         "update",
-                        "delete"     // Your cart API scope
+                        "delete"
                     },
 
                     // 2. Set how long refresh tokens can live (e.g., 30 days)
