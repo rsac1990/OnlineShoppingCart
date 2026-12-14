@@ -53,7 +53,7 @@ internal static class HostingExtensions
             .AddInMemoryClients(Config.Clients)
             .AddTestUsers(TestUsers.Users)
             .AddLicenseSummary();
-            //.AddDeveloperSigningCredential();
+        //.AddDeveloperSigningCredential();
 
         // add `.PersistKeysTo…()` and `.ProtectKeysWith…()` calls
         // see more at https://docs.duendesoftware.com/general/data-protection
