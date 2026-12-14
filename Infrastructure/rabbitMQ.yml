@@ -1,6 +1,6 @@
 services:
   rabbitmq:
-    image: rabbitmq:3-management
+    image: rabbitmq:4-management
     container_name: my-rabbitmq
     restart: always
     ports:
@@ -14,6 +14,11 @@ services:
              exec rabbitmq-server"
     volumes:
       - rabbitmq_data:/var/lib/rabbitmq
-
+    deploy:
+      resources:
+        limits:
+          memory: 2G   # Le asignamos un límite estricto de 2 Gigabytes de RAM
+        reservations:
+          memory: 1G   # Reservamos 1 Gigabyte desde el inicio
 volumes:
   rabbitmq_data:
