@@ -1,0 +1,21 @@
+services:
+  identityserver:
+    build:
+      context: ../IdentityServer
+      dockerfile: Dockerfile
+    container_name: my-identityserver
+    restart: always
+    ports:
+      - "5001:8081"   # Map host 5001 to container's HTTPS port 8081
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ASPNETCORE_URLS=https://+:8081;http://+:8080
+      - ASPNETCORE_Kestrel__Certificates__Default__Path=/app/certs/aspnetapp.pfx
+      - ASPNETCORE_Kestrel__Certificates__Default__Password=${CERT_PWD}
+    volumes:
+      - identityserver_data:/app/data
+      # Mounts your Windows user .aspnet/https folder into the container at /app/certs (read-only)
+      - ${USERPROFILE}\.aspnet\https:/app/certs:ro
+
+volumes:
+  identityserver_data:

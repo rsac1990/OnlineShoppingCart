@@ -1,10 +1,8 @@
 using Asp.Versioning;
 using Asp.Versioning.ApiExplorer;
-using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
-using Mongo2Go;
 using OnlineShopping.Api;
 using OnlineShopping.Api.Interfaces;
 using OnlineShopping.Api.Messaging;
@@ -23,9 +21,22 @@ builder.Services.AddAuthentication("Bearer")
     .AddJwtBearer("Bearer", options =>
     {
         options.Authority = "https://localhost:5001"; // URL where your Duende Identity Server is running
+        if (Environment.GetEnvironmentVariable("DOTNET_RUNNING_IN_CONTAINER") == "true")
+        {
+            options.MetadataAddress = "http://identityserver:8080/.well-known/openid-configuration";
+            options.RequireHttpsMetadata = false;
+        }
+        else
+        {
+            options.MetadataAddress = "https://localhost:5001/.well-known/openid-configuration";
+            options.RequireHttpsMetadata = false; // or true if trusting local dev certs
+        }
+
         options.TokenValidationParameters = new TokenValidationParameters
         {
-            ValidateAudience = false // Or match your API resource name if configured
+            ValidateIssuer = true,
+            ValidIssuer = "https://localhost:5001",
+            ValidateAudience = false
         };
     });
 
@@ -94,34 +105,29 @@ builder.Services.AddSwaggerGen(options =>
     });
 });
 //----------------------------------------------------------------------------------------------------------------------------
-
-builder.Services.ConfigureOptions<ConfigureSwaggerOptions>();
-
-// Create and open a persistent SQLite in-memory connection
-var sqliteConnection = new SqliteConnection("DataSource=:memory:");
-sqliteConnection.Open();
+//---------------------------------------Sql server db connection ----------------------------------------------------
+var connectionString = builder.Configuration.GetConnectionString("SqlServer")
+                       ?? throw new InvalidOperationException("Connection string 'SqlServer' not found.");
 
 builder.Services.AddDbContext<AppDbContext>(options =>
-    options.UseSqlite(sqliteConnection));
+    options.UseSqlServer(connectionString));
+//---------------------------------------------------------------------------------------------------------------
+//---------------------------------------MONGO db connection ----------------------------------------------------
 
-// 1. Start the ephemeral MongoDB runner for your practice app
-// 1. Start the ephemeral MongoDB runner
-var runner = MongoDbRunner.Start();
-
-// 2. Get the singular connection string property
-var mongoConnectionString = runner.ConnectionString;
+var mongoConnectionString = builder.Configuration.GetConnectionString("MongoDB")
+                            ?? throw new InvalidOperationException("MongoDB connection string not found.");
 var databaseName = "OnlineShoppingCarts";
 
-// 3. Register your MongoDB DBContext as a Singleton
 builder.Services.AddSingleton<DBContext>(sp =>
     new DBContext(mongoConnectionString, databaseName));
 
+//---------------------------------------------------------------------------------------------------------------
 
-// 1. Register your generic repository (Scoped lifetime is standard for EF Core / repositories)
+builder.Services.ConfigureOptions<ConfigureSwaggerOptions>();
+
 builder.Services.AddScoped(typeof(IRepository<>), typeof(Repository<>));
 builder.Services.AddScoped<IProductRepository, ProductRepository>();
 
-// 2. Register your specific repositories (if you have custom ones like ICartRepository)
 builder.Services.AddScoped<ICartRepository, CartRepository>();
 
 builder.Services.AddScoped<ICategoryService, CategoryService>();

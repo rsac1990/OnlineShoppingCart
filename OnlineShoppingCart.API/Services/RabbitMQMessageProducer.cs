@@ -12,41 +12,18 @@ public class RabbitMQMessageProducer : IMessageProducer, IAsyncDisposable
     private readonly IEnvironment _environment;
     private IConnection? _connection;
     private readonly SemaphoreSlim _connectionLock = new(1, 1);
+    private readonly IConfiguration _configuration;
 
-    public RabbitMQMessageProducer()
+    public RabbitMQMessageProducer(IConfiguration configuration)
     {
-        var brokerUri = "amqp://guest:guest@localhost:5672/%2f";
+        _configuration = configuration;
+        var brokerUri = _configuration.GetConnectionString("RabbitMQ");
         var settings = ConnectionSettingsBuilder.Create()
             .Uri(new Uri(brokerUri))
             .ContainerId("catalog-api-producer")
             .Build();
 
         _environment = AmqpEnvironment.Create(settings);
-    }
-
-    // Helper method to ensure we reuse a single connection safely across requests
-    private async Task<IConnection> GetOrCreateConnectionAsync()
-    {
-        if (_connection != null) return _connection;
-
-        await _connectionLock.WaitAsync();
-        try
-        {
-            if (_connection == null)
-            {
-                _connection = await _environment.CreateConnectionAsync();
-
-                // Declare the queue once upon connection establishment
-                IManagement management = _connection.Management();
-                IQueueSpecification queueSpec = management.Queue("product-updates-queue").Type(QueueType.QUORUM);
-                await queueSpec.DeclareAsync();
-            }
-            return _connection;
-        }
-        finally
-        {
-            _connectionLock.Release();
-        }
     }
 
     public async Task PublishProductUpdatedAsync<T>(T messageObject)
@@ -79,6 +56,32 @@ public class RabbitMQMessageProducer : IMessageProducer, IAsyncDisposable
         {
             // 5. Always close the publisher when done with this specific send operation
             await publisher.CloseAsync();
+        }
+    }
+
+
+    // Helper method to ensure we reuse a single connection safely across requests
+    private async Task<IConnection> GetOrCreateConnectionAsync()
+    {
+        if (_connection != null) return _connection;
+
+        await _connectionLock.WaitAsync();
+        try
+        {
+            if (_connection == null)
+            {
+                _connection = await _environment.CreateConnectionAsync();
+
+                // Declare the queue once upon connection establishment
+                IManagement management = _connection.Management();
+                IQueueSpecification queueSpec = management.Queue("product-updates-queue").Type(QueueType.QUORUM);
+                await queueSpec.DeclareAsync();
+            }
+            return _connection;
+        }
+        finally
+        {
+            _connectionLock.Release();
         }
     }
 
